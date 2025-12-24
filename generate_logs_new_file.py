@@ -50,42 +50,42 @@ class MSTLogMaker():
         self.cmd_queue = deque()
         
         
-        self.log_path = r"c:\Users\XYZ\Desktop\code\BXMST_log"  # 디렉터리만 지정
+        self.log_path = r"c:\Users\XYZ\Desktop\code\Logger-Auto-Maker\logs"  # 디렉터리만 지정
         date = self.now_date.strftime("%Y-%m-%d")
         self.purchase_count = {
-            # 18 : [1,1,2],
-            # 19 : [2,2,1],
-            # 20 : [1,1,4,1],
-            21 : [1,2,1],
-            22 : [0],
-            23 : [0],
-            24 : [1,4,4,2,1,3,4,1,1,1,2,1],
-            25 : [2,1,1,1,1,3,2,1],
-            26 : [2,5,6],
-            27 : [2,1,1,1,4,2,3,1,1,2],
-            28 : [1,2,2,3,1,1],
-            29 : [0],
-            30 : [0],
-            1 : [1,4,2,2,1,1,2,4,1,1],
-            2 : [1,2,1,1,1,2,3,1,1,1],
-            3 : [1,2,2,2,1,1,2,1,1,2,1,2,2],
-            4 : [2,2,1,1,1,1,1,1,1,2,4,4],
-            5 : [1,2,3,3],
-            6 : [0],
-            7 : [0],
-            8 : [1,2,1,1],
-            9 : [1,4,1,2],
-            10 : [1,1,2,2,1],
-            11 : [1,1,1,1,1],
-            12 : [1,1,2,1],
-            13 : [0],
-            14 : [0],
-            15 : [1,2,2,2,1],
-            16 : [3,3,3,1,1],
-            17 : [1,1,1,2],
-            18 : [1,2,2,3],
-            19 : [1,2,2,2,2,2],
-            20 : [0]
+            "11.18" : [1,1,2],
+            "11.19" : [2,2,1],
+            "11.20" : [1,1,4,1],
+            "11.21" : [1,2,1],
+            "11.22" : [0],
+            "11.23" : [0],
+            "11.24" : [1,4,4,2,1,3,4,1,1,1,2,1],
+            "11.25" : [2,1,1,1,1,3,2,1],
+            "11.26" : [2,5,6],
+            "11.27" : [2,1,1,1,4,2,3,1,1,2],
+            "11.28" : [1,2,2,3,1,1],
+            "11.29" : [0],
+            "11.30" : [0],
+            "12.01" : [1,4,2,2,1,1,2,4,1,1],
+            "12.02" : [1,2,1,1,1,2,3,1,1,1],
+            "12.03" : [1,2,2,2,1,1,2,1,1,2,1,2,2],
+            "12.04" : [2,2,1,1,1,1,1,1,1,2,4,4],
+            "12.05" : [1,2,3,3],
+            "12.06" : [0],
+            "12.07" : [0],
+            "12.08" : [1,2,1,1],
+            "12.09" : [1,4,1,2],
+            "12.10" : [1,1,2,2,1],
+            "12.11" : [1,1,1,1,1],
+            "12.12" : [1,1,2,1],
+            "12.13" : [0],
+            "12.14" : [0],
+            "12.15" : [1,2,2,2,1],
+            "12.16" : [3,3,3,1,1],
+            "12.17" : [1,1,1,2],
+            "12.18" : [1,2,2,3],
+            "12.19" : [1,2,2,2,2,2],
+            "12.20" : [0]
             # 238 + 16 = 254 잔
 
             # 27, 25, 3, 15, 9, 1, 18
@@ -225,8 +225,9 @@ class MSTLogMaker():
         
         if(self.run_time.month != date.month):
             self.fill_cup()
-        if(self.run_time.day == 10):
+        if self.cup_data[1] <= 1 or self.cup_data[2] <= 1:
             self.fill_cup()
+                    
     
         self.run_time = self.run_time.replace(day=date.day, month=date.month)
         
@@ -243,8 +244,8 @@ class MSTLogMaker():
     def _timer(self):
         try:
             # Recent_order queue 는 Deque()
-           
-            recent_order_q = self.sorted_times[self.now_day]
+            day_key = str(self.now_date.month) + '.' +str(self.now_date.day)
+            recent_order_q = self.sorted_times[day_key]
             # order_diff = self.now_date - recent_order_time
             run_diff = self.now_date - self.run_time
             stop_diff = self.now_date - self.stop_time
@@ -258,8 +259,8 @@ class MSTLogMaker():
                     if order_diff.total_seconds() <= 1.0 and order_diff.total_seconds() > 0.0:
                         print("Has Order")
                         # 주문 처리
-                        self.sorted_times[self.now_day].popleft()
-                        print(f'Order List Left {len(self.sorted_times[self.now_day])}')
+                        self.sorted_times[day_key].popleft()
+                        print(f'Order List Left {len(self.sorted_times[day_key])}')
                         self.cmd_queue.append({"ORDER": (recent_order_time, order_cnt)})
                         self.now_date +=timedelta(seconds=1.0)
 
@@ -303,39 +304,40 @@ class MSTLogMaker():
             time.sleep(0.00000001)
     def generate_sorted_times(self, purchase_count):
         result = {}
-        month = 11
         m_cnt = 0
-        for day, orders in purchase_count.items():
+        for day_str, orders in purchase_count.items():
             
             time_q = deque()
             times = []
-            if m_cnt > 10:
-                month = 12
-            if month == self.now_date.month and day >= self.now_date.day:
-                print(day, month)
-                
-                # continue
-                for order in orders:
-                    # random.seed(datetime.now().second)
-                    hour = random.randint(9, 16)
-                    minute = random.randint(0, 59)
-                    seconds = random.randint(0, 59)
+            m, d = day_str.split(".")
+            print(day_str, m, d)
+            month = int(m)
+            day = int(d)
+            
+            # continue
+            for order in orders:
+                # random.seed(datetime.now().second)
+                hour = random.randint(9, 16)
+                minute = random.randint(0, 59)
+                seconds = random.randint(0, 59)
 
-                    # datetime 객체 생성 (연도는 필요에 맞게 지정)
-                    dt = datetime(2025, month, day, hour, minute, seconds)
+                # datetime 객체 생성 (연도는 필요에 맞게 지정)
+                dt = datetime(2025, month, day, hour, minute, seconds)
 
-                    times.append((dt, order))
+                times.append((dt, order))
 
-                # datetime 객체 기준 정렬
-                times.sort(key=lambda x: x[0])
-                if 0 in orders:
-                    times = []
-                for t in times:
-                    print(f"Day : {t}, order_cnt : {len(times)}")
-                    time_q.append(t)
-                
-                result[day] = time_q
-            m_cnt +=1
+            # datetime 객체 기준 정렬
+            times.sort(key=lambda x: x[0])
+            if 0 in orders:
+                times = []
+            for t in times:
+                print(f"Day : {t}, order_cnt : {len(times)}")
+                time_q.append(t)
+            
+            result[day_str] = time_q
+
+            # 11.18 -> 18일 주문 시각 Deque
+
         return result
     
     def fill_cup(self):
@@ -418,55 +420,78 @@ class MSTLogMaker():
         order_str = f"{base_order:04d}" + "253"+f"{(timestamp.day)}"
         order_start = timestamp
         print(f"Order Start : {timestamp}, Count : {order_cnt}")
+        ms = random
         for num in range(order_cnt):
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} Processing request from waiting queue: <library.network.ProtocolData.RequestData object at 0x7cbea431f490>\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} VISION add_order_board {order_str},{num},{order_cnt}\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
+#           timestamp = dt.strftime("%Y-%m-%d %H:%M:%S") + f",{ms:03d}"
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} Processing request from waiting queue: <library.network.ProtocolData.RequestData object at 0x7cbea431f490>\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} VISION add_order_board {order_str},{num},{order_cnt}\n")
             f.write(f"[1] ReadyState Start\n") 
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} ========================================\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [1] ReadyState Start \n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} ========================================\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [1] ReadyState Start \n")
             menu_idx = random.randint(1,3)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [1] ReadyState context.extra={{'order_no': '{order_str[:7]}-{order_str[7:]}', 'menu_name': {self.menu_name_dict[menu_idx]}, 'opt_name': 'ICED', 'message_1st': '오늘 하루는', 'message_2nd': '여유있게 보내볼까요?', 'delivery': 1, 'language': 'KO'}}\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix}  ### add_interface_queue size : 1\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} use_brewing COFFEE_BREWING number 7, {order_str[:3]}{order_str[3:]}\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [1] (7) ReadyState End Select Port \n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [1] ReadyState Start \n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [2] (7) StartState Cup Dispenser Start\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [2] (7) StartState CUP Stock {[self.cup_data[1], self.cup_data[2], 0]}\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [1] ReadyState context.extra={{'order_no': '{order_str[:7]}-{order_str[7:]}', 'menu_name': {self.menu_name_dict[menu_idx]}, 'opt_name': 'ICED', 'message_1st': '오늘 하루는', 'message_2nd': '여유있게 보내볼까요?', 'delivery': 1, 'language': 'KO'}}\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix}  ### add_interface_queue size : 1\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} use_brewing COFFEE_BREWING number 7, {order_str[:3]}{order_str[3:]}\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [1] (7) ReadyState End Select Port \n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [1] ReadyState Start \n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [2] (7) StartState Cup Dispenser Start\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [2] (7) StartState CUP Stock {[self.cup_data[1], self.cup_data[2], 0]}\n")
             timestamp +=timedelta(microseconds=100)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix}  TO Interface send data {{'seq': '{order_start}', 'cmd': 'EVENT', 'opt': {{'id': 'PROGRESS', 'value': {{'num': '{order_str}', 'value': 'PRODUCT_STARTED'}}}}}}\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [2] (7) StartState DISPENSE_CUP : index :{num%2}, 0\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix}  TO Interface send data {{'seq': '{order_start}', 'cmd': 'EVENT', 'opt': {{'id': 'PROGRESS', 'value': {{'num': '{order_str}', 'value': 'PRODUCT_STARTED'}}}}}}\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [2] (7) StartState DISPENSE_CUP : index :{num%2}, 0\n")
             
             # 컵 재고 차감
             self.cup_data[(num%2)+1]-=1
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
             timestamp +=timedelta(seconds=3)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [2] (7) StartState MOVE_ICE_DISPENSER ice_dispenser index {num%2}\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [2] (7) StartState EXTRACT ICE Request Data seq_no : {order_start}\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [2] (7) StartState MOVE_ICE_DISPENSER ice_dispenser index {num%2}\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [2] (7) StartState EXTRACT ICE Request Data seq_no : {order_start}\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
             timestamp +=timedelta(seconds=4)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =**** StartSoftDrinkState\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =****** HOLD Soft soft_drink_channel : {menu_idx + 3}\n")
+            
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =**** StartSoftDrinkState\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =****** HOLD Soft soft_drink_channel : {menu_idx + 3}\n")
             timestamp +=timedelta(seconds=13)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =****** HOLD Soft Drink : 0\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =****** LandingState\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =******* VISION vision_state: True \n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =******* VISION Service Request : {order_str[:7]}-{order_str[7:]}, 1, 9\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =******* VISION INDEX: {num%3 +1} \n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =****** HOLD Soft Drink : 0\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =****** LandingState\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =******* VISION vision_state: True \n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =******* VISION Service Request : {order_str[:7]}-{order_str[7:]}, 1, 9\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =******* VISION INDEX: {num%3 +1} \n")
             timestamp +=timedelta(seconds=1)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =****** lid_dispenser_action\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =****** lid_dispenser_action\n")
             timestamp +=timedelta(seconds=2)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =******* HOME : 0 \n")
-            timestamp +=timedelta(seconds=23)   
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =****** CLOSE_CUP : 0\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =******* HOME : 0 \n")
+            timestamp +=timedelta(seconds=23)
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")   
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =****** CLOSE_CUP : 0\n")
             timestamp +=timedelta(seconds=1)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =******* HOME : 0 \n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix}  TO Interface send data {{'seq': '{order_start}', 'cmd': 'EVENT', 'opt': {{'id': 'PROGRESS', 'value': {{'num': '{order_str}', 'value': 'PRODUCT_ENDED'}}}}}}\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix}  ### ack_interface_queue size : 0\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =******* HOME : 0 \n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix}  TO Interface send data {{'seq': '{order_start}', 'cmd': 'EVENT', 'opt': {{'id': 'PROGRESS', 'value': {{'num': '{order_str}', 'value': 'PRODUCT_ENDED'}}}}}}\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix}  ### ack_interface_queue size : 0\n")
             # f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} handle_service Request {{'seq':'BXMST-{order_str}','cmd':'ORDER','opt':{{'order_no':'{order_str}','branch_id':'BXMST','seat_no':'','customer_id':'','nickname':'K{base_order:03d}','timestamp.strftime("%Y-%m-%d %H:%M:%S")':'{order_start.strftime('%Y%m%d%H%M%S')}','order_qty':1,'top_priority':'','use_lid':1,'menu':{{'1':{{'menu_type':'DRINK','menu_id':{self.menu_code_dict[self.menu_name_dict[menu_idx]]},'opt':'HC02','set_tf':'FALSE','add':{{'shot':'','ice':'','bean':'','syr':''}},'extra':{{'order_no':'{order_str[:7]}-{order_str[7:]}','menu_name':'{self.menu_name_dict[menu_idx]}','opt_name':'ICED','message_1st':'오늘은 어제보다','message_2nd':'더 행복한 하루로!','delivery':1,'language':'KO'}}}}}}}}}}\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
             f.write(
-                f"{timestamp.strftime('%Y-%m-%d %H:%M:%S')} {log_prefix} handle_service Request "
+                f"{timestamp.strftime('%Y-%m-%d %H:%M:%S'+ str_ms)} {log_prefix} handle_service Request "
                 f"{{'seq':'BXMST-{order_str}','cmd':'ORDER','opt':{{"
                 f"'order_no':'{order_str}','branch_id':'BXMST','seat_no':'','customer_id':'',"
                 f"'nickname':'K{base_order:03d}',"
-                f"'timestamp':'{order_start.strftime('%Y%m%d%H%M%S')}',"
+                f"'timestamp':'{order_start.strftime('%Y%m%d%H%M%S')+ str_ms}',"
                 f"'order_qty':1,'top_priority':'','use_lid':1,"
                 f"'menu':{{'1':{{'menu_type':'DRINK','menu_id':{self.menu_code_dict[self.menu_name_dict[menu_idx]]},"
                 f"'opt':'HC02','set_tf':'FALSE','add':{{'shot':'','ice':'','bean':'','syr':''}},"
@@ -474,17 +499,23 @@ class MSTLogMaker():
                 f"'opt_name':'ICED','message_1st':'오늘은 어제보다','message_2nd':'더 행복한 하루로!',"
                 f"'delivery':1,'language':'KO'}}}}}}}}}}\n"
             )
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} get_system_node_status response.node_status='STANDBY', response.component=[message.msg.ComponentStatus(status='STANDBY', stock=0, status_code=0)] \n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} insert_order_data set order_no {order_str}\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix}  ### add_interface_queue size : 1\n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix}  TO Interface send data {{'seq': 'BXMST-{order_str}', 'cmd': 'ORDER', 'opt': {{'opt': 'SUCCESS', 'value': 50}}, 'err': {{'dev': '', 'num': '', 'code': '', 'msg': ''}}}}\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} get_system_node_status response.node_status='STANDBY', response.component=[message.msg.ComponentStatus(status='STANDBY', stock=0, status_code=0)] \n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} insert_order_data set order_no {order_str}\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix}  ### add_interface_queue size : 1\n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix}  TO Interface send data {{'seq': 'BXMST-{order_str}', 'cmd': 'ORDER', 'opt': {{'opt': 'SUCCESS', 'value': 50}}, 'err': {{'dev': '', 'num': '', 'code': '', 'msg': ''}}}}\n")
             timestamp +=timedelta(seconds=1)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} =******* PLACE_ORDER : 0 \n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [6] (7) ServedState Start\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} =******* PLACE_ORDER : 0 \n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [6] (7) ServedState Start\n")
             timestamp +=timedelta(seconds=1)
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [6] (7) ServedState HOME RAIL : 0 \n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} [6] (7) ServedState End \n")
-            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")} {log_prefix} BXMST-{order_str} Status : FINISHED, Code : 4]\n")
+            ms = random.randint(0, 999)
+            str_ms = "." + str(f"{ms:03d}")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [6] (7) ServedState HOME RAIL : 0 \n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} [6] (7) ServedState End \n")
+            f.write(f"{timestamp.strftime("%Y-%m-%d %H:%M:%S")+ str_ms} {log_prefix} BXMST-{order_str} Status : FINISHED, Code : 4]\n")
             f.write('\n')
             base_order += 1
 
